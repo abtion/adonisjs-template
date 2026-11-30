@@ -25,9 +25,10 @@ export default class JobsDashboardCspMiddleware {
     )
       return
 
-    const inlineScripts = [...body.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, script]) =>
-      sha256Source(script)
-    )
+    const inlineScripts = [...body.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)]
+      .map(([, script]) => script)
+      .filter((script) => script !== '')
+      .map(sha256Source)
 
     response.header(
       'Content-Security-Policy',
