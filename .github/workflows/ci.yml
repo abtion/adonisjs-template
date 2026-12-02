@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.actor == 'dependabot[bot]' && vars.DEPENDABOT_RUNNERS || vars.RUNNERS)['linux-2'] }}
     steps:
       - name: checkout repository
         uses: actions/checkout@v7
@@ -30,7 +30,7 @@ jobs:
         run: npm run typecheck
 
   schema:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.actor == 'dependabot[bot]' && vars.DEPENDABOT_RUNNERS || vars.RUNNERS)['linux-2'] }}
 
     env:
       DATABASE_SERVER: postgres://postgres:postgres@localhost:5432
@@ -61,7 +61,7 @@ jobs:
         run: git diff --exit-code database/types.d.ts
 
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.actor == 'dependabot[bot]' && vars.DEPENDABOT_RUNNERS || vars.RUNNERS)['linux-2'] }}
 
     env:
       DATABASE_SERVER: postgres://postgres:postgres@localhost:5432
@@ -112,7 +112,7 @@ jobs:
   trigger-sonar:
     needs: [tests]
     if: always() && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(github.actor == 'dependabot[bot]' && vars.DEPENDABOT_RUNNERS || vars.RUNNERS)['linux-2'] }}
     permissions:
       actions: write
     steps:
