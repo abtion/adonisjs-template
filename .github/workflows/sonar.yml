@@ -25,7 +25,7 @@ jobs:
   # run of this workflow is a check on main's newest commit, and a red check
   # there holds back every deploy that waits for CI.
   precheck:
-    runs-on: ${{ fromJSON(github.actor == 'dependabot[bot]' && vars.DEPENDABOT_RUNNERS || vars.RUNNERS)['linux-2'] }}
+    runs-on: ${{ fromJSON(github.actor == 'dependabot[bot]' && vars.DEPENDABOT_RUNNERS || vars.RUNNERS)['linux-1'] }}
     outputs:
       scan: ${{ steps.decide.outputs.scan }}
     steps:
@@ -96,7 +96,7 @@ jobs:
   # scan that precheck skipped neither opens nor closes it.
   report:
     needs: sonar
-    runs-on: ${{ fromJSON(github.actor == 'dependabot[bot]' && vars.DEPENDABOT_RUNNERS || vars.RUNNERS)['linux-2'] }}
+    runs-on: ${{ fromJSON(github.actor == 'dependabot[bot]' && vars.DEPENDABOT_RUNNERS || vars.RUNNERS)['linux-1'] }}
     permissions:
       issues: write
     steps:
