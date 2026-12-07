@@ -32,7 +32,9 @@ const shieldConfig = defineConfig({
     exceptRoutes: (ctx) => {
       // The adonisjs-jobs UI uses queuedash, which has no notion of AdonisJS CSRF
       // https://github.com/alexbudure/queuedash
-      return ctx.route?.pattern === '/jobs/trpc/*'
+      // Only JSON requests are exempt: browsers send credentials with cross-site form
+      // posts, but a cross-site JSON request needs a CORS preflight, which config/cors.ts denies.
+      return ctx.route?.pattern === '/jobs/trpc/*' && ctx.request.is(['json']) === 'json'
     },
     enableXsrfCookie: true,
     methods: ['POST', 'PUT', 'PATCH', 'DELETE'],
