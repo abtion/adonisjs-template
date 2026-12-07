@@ -77,6 +77,11 @@ jobs:
         ports:
           - 5432:5432
         options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 5
+      # The jobs dashboard browser test reads queue counts from Redis
+      redis:
+        image: redis:6-alpine
+        ports:
+          - 6379:6379
 
     steps:
       - name: checkout repository
