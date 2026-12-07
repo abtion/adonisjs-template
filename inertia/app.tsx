@@ -2,6 +2,7 @@
 /// <reference path="../config/inertia.ts" />
 
 import './css/app.scss'
+import './css/progress.scss'
 import { hydrateRoot } from 'react-dom/client'
 import { createInertiaApp } from '@inertiajs/react'
 import { resolvePageComponent } from '@adonisjs/inertia/helpers'
@@ -12,11 +13,8 @@ import i18nextConfig from './config/i18next_config'
 import { client } from './client'
 import { TuyauProvider } from '@adonisjs/inertia/react'
 
-// eslint-disable-next-line @adonisjs/no-backend-import-in-frontend
-import colors from '../colors.json'
-
 createInertiaApp<SharedProps>({
-  progress: { color: colors.primary.DEFAULT },
+  progress: { includeCSS: false },
 
   title: (title) => [title, 'Project Name Human'].filter(Boolean).join(' - '),
 

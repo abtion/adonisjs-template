@@ -1,0 +1,4 @@
+// A style attribute would be blocked by the CSP (style-src has no 'unsafe-inline')
+.SessionLayout__background {
+  background-image: url('../images/muffi-background-image.jpg');
+}
