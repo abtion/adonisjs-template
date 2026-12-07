@@ -54,7 +54,7 @@ test.group('Jobs API in a browser', (group) => {
         body: JSON.stringify({ queueName: 'unknown' }),
       }).then((response) => response.status)`)
 
-    // Past CSRF protection: queuedash itself answers that the queue doesn't exist
+    // The 404 comes from queuedash (there is no queue named 'unknown'), so the request got past CSRF
     expect(status).toBe(404)
     await context.close()
   })

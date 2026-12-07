@@ -11,7 +11,7 @@ test.group('Jobs API', () => {
       .basicAuth(user, password)
       .json({ queueName: 'unknown' })
 
-    // Past CSRF protection: queuedash itself answers that the queue doesn't exist
+    // The 404 comes from queuedash (there is no queue named 'unknown'), so the request got past CSRF
     response.assertStatus(404)
   })
 
