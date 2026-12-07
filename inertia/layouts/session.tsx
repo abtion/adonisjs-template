@@ -1,7 +1,7 @@
 import React from 'react'
 import { FlashMessages } from '~/components/FlashMessages'
 import Logo from '~/components/Logo'
-import backgroundImageUrl from '~/images/muffi-background-image.jpg'
+import './session.scss'
 
 export default function SessionLayout({ children }: React.PropsWithChildren) {
   return (
@@ -14,10 +14,7 @@ export default function SessionLayout({ children }: React.PropsWithChildren) {
           {children}
         </div>
       </div>
-      <div
-        className="hidden bg-cover md:block md:h-full md:w-1/2"
-        style={{ backgroundImage: `url('${backgroundImageUrl}')` }}
-      ></div>
+      <div className="SessionLayout__background hidden bg-cover md:block md:h-full md:w-1/2"></div>
     </main>
   )
 }

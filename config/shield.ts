@@ -11,13 +11,11 @@ const shieldConfig = defineConfig({
     directives: {
       defaultSrc: ["'none'"],
       scriptSrc: ["'strict-dynamic'", '@nonce'],
-      // Vite cannot nonce the style tags it injects during dev,
-      // so nonces are only enforced in production builds
-      styleSrc: app.inDev ? ["'self'", "'unsafe-inline'"] : ["'self'", '@nonce'],
+      styleSrc: ["'self'", '@nonce'],
       imgSrc: ["'self'", 'data:'],
       fontSrc: ["'self'"],
-      // @viteHmrUrl allows the HMR websocket during dev (empty in production)
-      connectSrc: ["'self'", '@viteHmrUrl'],
+      // Vite's HMR websocket listens on its own port during dev
+      connectSrc: app.inDev ? ["'self'", 'ws://localhost:*'] : ["'self'"],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
       frameAncestors: ["'none'"],
