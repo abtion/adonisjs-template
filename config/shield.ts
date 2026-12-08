@@ -11,13 +11,11 @@ const shieldConfig = defineConfig({
     directives: {
       defaultSrc: ["'none'"],
       scriptSrc: ["'strict-dynamic'", '@nonce'],
-      // Vite cannot nonce the style tags it injects during dev,
-      // so nonces are only enforced in production builds
-      styleSrc: app.inDev ? ["'self'", "'unsafe-inline'"] : ["'self'", '@nonce'],
+      styleSrc: ["'self'", '@nonce'],
       imgSrc: ["'self'", 'data:'],
       fontSrc: ["'self'"],
-      // @viteHmrUrl allows the HMR websocket during dev (empty in production)
-      connectSrc: ["'self'", '@viteHmrUrl'],
+      // Vite's HMR websocket listens on its own port during dev
+      connectSrc: app.inDev ? ["'self'", 'ws://localhost:*'] : ["'self'"],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
       frameAncestors: ["'none'"],
@@ -34,7 +32,9 @@ const shieldConfig = defineConfig({
     exceptRoutes: (ctx) => {
       // The adonisjs-jobs UI uses queuedash, which has no notion of AdonisJS CSRF
       // https://github.com/alexbudure/queuedash
-      return ctx.route?.pattern === '/jobs/trpc/*'
+      // Only JSON requests are exempt: browsers send credentials with cross-site form
+      // posts, but a cross-site JSON request needs a CORS preflight, which config/cors.ts denies.
+      return ctx.route?.pattern === '/jobs/trpc/*' && ctx.request.is(['json']) === 'json'
     },
     enableXsrfCookie: true,
     methods: ['POST', 'PUT', 'PATCH', 'DELETE'],

@@ -73,7 +73,9 @@ router
 // Job handling UI
 const user = env.get('JOBS_UI_USER')
 const password = env.get('JOBS_UI_PASSWORD')
-if (user && password) router.jobs().use(middleware.basicAuth({ user, password }))
+if (user && password) {
+  router.jobs().use([middleware.basicAuth({ user, password }), middleware.jobsDashboardCsp()])
+}
 
 // Static routes
 router.get('/colors.css', [ColorsController])

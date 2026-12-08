@@ -3,15 +3,29 @@ import PG from 'pg'
 import { type DB } from '#database/types'
 import env from '#start/env'
 import { databaseConfig } from '#config/database'
+import logger from '@adonisjs/core/services/logger'
 import { type KyselyPlugin } from 'kysely'
 import { type PluginTransformQueryArgs } from 'kysely'
 import { type RootOperationNode } from 'kysely'
 import { type PluginTransformResultArgs } from 'kysely'
 import { type QueryResult } from 'kysely'
 
-const dialect = new PostgresDialect({
-  pool: new PG.Pool(databaseConfig[env.get('NODE_ENV') as keyof typeof databaseConfig]()),
+const pool = new PG.Pool(databaseConfig[env.get('NODE_ENV') as keyof typeof databaseConfig]())
+
+// node-postgres reports a lost connection as an 'error' event: on the client
+// itself, and for an idle connection on the pool as well. Without a listener
+// Node treats that as unhandled and exits the process, so a database restart
+// or failover would take the app down. The pool discards the connection by
+// itself; a request using it gets the error from its next query.
+pool.on('connect', (client) => {
+  client.on('error', (error: Error & { code?: string }) => {
+    logger.error({ code: error.code, error: error.message }, 'Database connection lost')
+  })
 })
+// Already logged by the client listener above
+pool.on('error', () => {})
+
+const dialect = new PostgresDialect({ pool })
 
 class PostgresEnumArrayPlugin implements KyselyPlugin {
   private columnNames: string[]

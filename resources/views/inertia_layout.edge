@@ -4,6 +4,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {{-- Vite's dev client reads this nonce for the style tags it injects --}}
+    <meta property="csp-nonce" nonce="{{ cspNonce }}" />
 
     <style nonce="{{ cspNonce }}">
       @layer tailwind-base, components, tailwind-utils;
