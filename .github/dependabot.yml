@@ -8,8 +8,33 @@ updates:
       - dependency-type: 'all'
     cooldown:
       default-days: 1
+    groups:
+      # Every open advisory in one pull request, so security fixes do not
+      # conflict with each other in package-lock.json.
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+      # Minor and patch bumps together, so they take one pull request slot
+      # instead of filling the open pull request limit. Majors stay one per
+      # pull request, as they often need code changes.
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - 'minor'
+          - 'patch'
 
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
       interval: 'daily'
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - 'minor'
+          - 'patch'
