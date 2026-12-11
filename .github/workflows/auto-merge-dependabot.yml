@@ -1,7 +1,10 @@
 name: Dependabot Auto-Merge
 
+# pull_request, not pull_request_target: GitHub blocks pull_request_target on
+# public repositories by default. For a Dependabot pull request the token
+# gets the permissions below; the job never checks out the pull request.
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   pull-requests: write
@@ -10,7 +13,7 @@ permissions:
 jobs:
   dependabot:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: ${{ fromJSON(github.actor == 'dependabot[bot]' && vars.DEPENDABOT_RUNNERS || vars.RUNNERS)['linux-1'] }}
+    runs-on: ubuntu-22.04
     steps:
       - uses: abtion/dependabot-auto-merge@v1.1.0
         with:
