@@ -13,7 +13,7 @@ permissions:
 jobs:
   dependabot:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: ubuntu-22.04
+    runs-on: ${{ fromJSON(github.actor == 'dependabot[bot]' && vars.DEPENDABOT_RUNNERS || vars.RUNNERS)['linux-1'] }}
     steps:
       - uses: abtion/dependabot-auto-merge@v1.1.0
         with:
