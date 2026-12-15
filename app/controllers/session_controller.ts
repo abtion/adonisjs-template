@@ -70,7 +70,11 @@ export default class SessionController {
         }
 
         await webauthn
-          .verifyAuthentication(data.assertion as AuthenticationResponseJSON, expectedChallenge)
+          .verifyAuthentication(
+            data.assertion as AuthenticationResponseJSON,
+            expectedChallenge,
+            user.id
+          )
           .catch(FormError.catcher)
         session.forget(WEBAUTHN_CHALLENGE_KEY)
       }

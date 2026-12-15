@@ -52,7 +52,11 @@ export default class ProfileConfirmSecurityController {
         }
 
         await webauthn
-          .verifyAuthentication(data.assertion as AuthenticationResponseJSON, expectedChallenge)
+          .verifyAuthentication(
+            data.assertion as AuthenticationResponseJSON,
+            expectedChallenge,
+            user.id
+          )
           .catch(FormError.catcher)
         session.forget(SECURITY_CONFIRMATION_CHALLENGE_KEY)
       }
