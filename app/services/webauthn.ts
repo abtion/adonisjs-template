@@ -113,11 +113,16 @@ export default class WebauthnService {
     return result
   }
 
-  async verifyAuthentication(assertion: AuthenticationResponseJSON, expectedChallenge: string) {
+  async verifyAuthentication(
+    assertion: AuthenticationResponseJSON,
+    expectedChallenge: string,
+    userId: number
+  ) {
     const credential = await db()
       .selectFrom('webauthnCredentials')
       .selectAll()
       .where('webauthnCredentials.credentialId', '=', assertion.id)
+      .where('webauthnCredentials.userId', '=', userId)
       .executeTakeFirst()
 
     if (!credential) throw new CredentialNotFoundError()

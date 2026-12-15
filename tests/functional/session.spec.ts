@@ -138,4 +138,45 @@ test.group('Session Controller', (group) => {
 
     app.container.restore(WebauthnService)
   })
+
+  test("store rejects a webauthn assertion made with another user's credential", async ({
+    client,
+  }) => {
+    const attacker = await createUser({ email: 'attacker@example.com' })
+    const victim = await createUser({ email: 'victim@example.com' })
+    const attackerCredential = await createWebauthnCredential({ userId: attacker.id })
+
+    app.container.swap(WebauthnService, () => {
+      const service = new WebauthnService()
+      Sinon.stub(service.webauthnServer, 'verifyAuthenticationResponse').resolves({
+        verified: true,
+        authenticationInfo: { newCounter: 1 },
+      } as unknown as VerifiedAuthenticationResponse)
+      return service
+    })
+
+    const response = await client
+      .post(`/sign-in/${victim.email}`)
+      .withSession({
+        [WEBAUTHN_CHALLENGE_KEY]: 'testing-123',
+      })
+      .json({
+        assertion: {
+          id: attackerCredential.credentialId,
+          rawId: 'test-raw-id',
+          type: 'public-key',
+          response: {
+            clientDataJSON: 'test',
+            authenticatorData: 'test',
+            signature: 'test',
+          },
+        },
+      })
+      .withCsrfToken()
+
+    response.assertStatus(422)
+    response.assertBodyContains({ message: 'errors.fallbackError' })
+
+    app.container.restore(WebauthnService)
+  })
 })
